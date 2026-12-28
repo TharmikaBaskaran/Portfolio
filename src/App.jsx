@@ -1,71 +1,66 @@
 import React, { useEffect, useState } from "react";
+import { Header } from "./components/Header.jsx";
+import { ProjectModal } from "./components/ProjectModal.jsx";
 import {
-  About,
-  Certificates,
-  Contact,
-  Education,
-  Experience,
+  AboutSection,
+  ContactSection,
+  EducationSection,
+  ExperienceSection,
   Footer,
-  Hero,
-  Navigation,
-  Projects,
-  Skills,
+  HeroSection,
+  MarqueeDivider,
+  ProjectsSection,
+  SkillsSection,
 } from "./components/Sections.jsx";
 
 export default function App() {
   const [activeSection, setActiveSection] = useState("home");
+  const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    const sections = document.querySelectorAll("main section[id]");
+    if (!sections.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
+            setActiveSection(entry.target.id);
           }
         });
       },
-      { threshold: 0.12 },
+      { rootMargin: "-25% 0px -60% 0px" },
     );
 
-    document.querySelectorAll(".reveal").forEach((element) => {
-      revealObserver.observe(element);
-    });
-
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        });
-      },
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-
-    document.querySelectorAll("main section[id]").forEach((section) => {
-      sectionObserver.observe(section);
-    });
-
-    return () => {
-      revealObserver.disconnect();
-      sectionObserver.disconnect();
-    };
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navigation activeSection={activeSection} />
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <Header activeSection={activeSection} />
       <main id="main-content">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Education />
-        <Certificates />
-        <Contact />
+        <HeroSection />
+        <MarqueeDivider />
+        <ProjectsSection onSelectProject={setSelectedProject} />
+        <AboutSection />
+        <SkillsSection />
+        <ExperienceSection />
+        <EducationSection />
+        <ContactSection />
       </main>
       <Footer />
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </>
   );
 }
